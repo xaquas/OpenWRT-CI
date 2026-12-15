@@ -38,3 +38,6 @@ FIX "theme-aurora" "$AURORA_PATH" find "$AURORA_PATH" -type f -name '*.template'
 #修改natmapt菜单位置
 NATMAPT_FILE="$PACKAGE_PATH/luci-app-natmapt/root/usr/share/luci/menu.d/luci-app-natmap.json"
 FIX "natmapt" "$NATMAPT_FILE" sed -i "s/network/services/g" "$NATMAPT_FILE"
+
+#IPTV 机顶盒修复（base-files overlay + luci-app-iptv feed 补丁，源: ponwrt fork）
+"${GITHUB_WORKSPACE:-.}/Scripts/IPTV.sh"

@@ -7,6 +7,17 @@
 > - 科学插件由 `luci-app-homeproxy` 改为 `luci-app-nikki`。
 > - 其它型号的 workflow 与 Config 已删除，仅保留 `MTK-ALL`（编译）、`WRT-TEST`（仅生成配置）、`Auto-Clean`、`Cache-Clean`。
 
+
+## XG-040G-MD（AN7581）构建说明
+
+> - 新增 `Config/XG-040G-MD.txt` 与 `.github/workflows/AIROHA-ALL.yml`：仅编译 **Nokia XG-040G-MD (UBI)** 一个型号（`nokia_xg-040g-md-ubi`）。
+> - 插件配置沿用上游 `Config/GENERAL.txt`（插件清单参照 VIKINGYFY/OpenWRT-CI），其中科学插件为 `luci-app-nikki` + `nikki` + `mihomo-meta`（不使用 passwall / homeproxy）。
+> - IPTV 修复沿用 jzhou404gmail/ponwrt fork：
+>   - `IPTV/base-files/`：组播 VLAN 端口关闭 MAC 学习（`99-iptv-mc-nolearn`、`iptv-stb`、`iptv-stb-watchdog`、`iptv-stb-fix`）及 sysupgrade 保留清单，修复 IPTV 机顶盒报 2001「网络不可达」；
+>   - `IPTV/patches/`：`luci-app-iptv` 补丁，新增 `iptv_ip`（默认 `172.16.200.1`）作为 br-iptv 的本地地址并做 IPv4 校验；
+>   - `Scripts/IPTV.sh`：由 `Scripts/Handles.sh` 在 `Custom Packages` 阶段自动执行（注入 base-files 并套 feed 补丁）；
+>   - `Config/GENERAL.txt` 增加 `CONFIG_PACKAGE_ip-bridge=y`（修复脚本依赖 iproute2 的 `bridge` 命令）。
+
 [IPQ技术讨论群](https://qm.qq.com/q/v7nMhzB4oU)
 
 # 高质量<付费>中转站
