@@ -6,6 +6,11 @@
 find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i "/attendedsysupgrade/d" {} +
 #修改默认主题
 find ./feeds/luci/collections/ -type f -name "Makefile" -exec sed -i "s/luci-theme-bootstrap/luci-theme-$WRT_THEME/g" {} +
+#猫点饭主题仅注册、不自动切换默认主题，这里同步写入固件默认主题地址
+LUCI_CFG="./feeds/luci/modules/luci-base/root/etc/config/luci"
+if [ -f "$LUCI_CFG" ]; then
+	sed -i "s#/luci-static/bootstrap#/luci-static/$WRT_THEME#g" "$LUCI_CFG"
+fi
 #修改immortalwrt.lan关联IP
 find ./feeds/luci/modules/luci-mod-system/ -type f -name "flash.js" -exec sed -i "s/192\.168\.[0-9]*\.[0-9]*/$WRT_IP/g" {} +
 #添加编译日期标识

@@ -90,6 +90,22 @@ UPDATE_PACKAGE "mt5700m" "LianXia233/luci-app-mt5700m" "main"
 UPDATE_PACKAGE "netmonitor" "LianXia233/luci-app-netmonitor" "main"
 UPDATE_PACKAGE "qmodem-generic" "LianXia233/luci-app-qmodem-generic" "main"
 
+#猫点饭 LuCI 主题与家庭网络仪表盘（huladabang/luci-theme-maofan）
+#仓库中的软件包位于 packages/<pkg>，复制到 package/maofan/<pkg> 供构建系统扫描
+MAOFAN_PATH="./package/maofan"
+MAOFAN_SRC="./package/maofan-src"
+rm -rf "$MAOFAN_PATH" "$MAOFAN_SRC"
+git clone --depth=1 --single-branch --branch main "https://github.com/huladabang/luci-theme-maofan.git" "$MAOFAN_SRC"
+mkdir -p "$MAOFAN_PATH"
+cp -rf "$MAOFAN_SRC/packages/." "$MAOFAN_PATH/"
+rm -rf "$MAOFAN_SRC"
+if [ -d "${GITHUB_WORKSPACE}/MAOFAN/base-files" ]; then
+	[ -d ./package/base-files/files ] || { echo "MaoFan: ./package/base-files/files not found" >&2; exit 1; }
+	cp -a "${GITHUB_WORKSPACE}/MAOFAN/base-files/." ./package/base-files/files/
+	chmod 0755 ./package/base-files/files/etc/uci-defaults/99-luci-theme-maofan
+fi
+echo "MaoFan theme packages installed under $MAOFAN_PATH"
+
 #更新软件包版本
 UPDATE_VERSION() {
 	local PKG_NAME=$1
