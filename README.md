@@ -5,6 +5,8 @@
 > - 仅编译 **huasifei_wh3000-emmc**（华思飞 WH3000 eMMC）一个型号，配置见 `Config/WH3000-USB.txt`。
 > - 增加 USB 主控驱动及 USB 连接随身 WiFi / USB 网卡 / USB 4G-5G 模块所需依赖（RNDIS、ECM、NCM、MBIM、QMI、usb-modeswitch、luci-proto-* 等）。
 > - 科学插件由 `luci-app-homeproxy` 改为 `luci-app-nikki`。
+> - 默认 LuCI 主题改为**猫点饭（Maofan）**，源码来自 `huladabang/luci-theme-maofan`，并集成 `luci-app-maofan`、`maofan-data`、`maofan-stun` 与 `nlbwmon`。
+> - NIKKI（Mihomo）所需的 `ca-bundle`、`curl`、`yq`、`firewall4`、`ip-full`、`kmod-inet-diag`、`kmod-nft-socket`、`kmod-nft-tproxy`、`kmod-tun`、`kmod-dummy`、`mihomo-meta` 及中文语言包全部显式编入；默认外部控制面板 Zashboard 与 GeoX 数据（GeoSite/GeoIP/ASN）离线内置，无需首次启动下载。
 > - 其它型号的 workflow 与 Config 已删除，仅保留 `MTK-ALL`（编译）、`WRT-TEST`（仅生成配置）、`Auto-Clean`、`Cache-Clean`。
 
 
@@ -81,7 +83,7 @@ Config——自定义配置
 <a href="https://www.star-history.com/?repos=vikingyfy%2Fopenwrt-ci&type=date&legend=top-left">
  <picture>
    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=vikingyfy/openwrt-ci&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=vikingyfy/openwrt-ci&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=vikingyfy/openwrt-ci&type=date&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=vikingyfy/openwrt-ci&type=date&theme=light&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=vikingyfy/openwrt-ci&type=date&theme=dark&legend=top-left" />
  </picture>
 </a>

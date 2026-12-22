@@ -106,6 +106,9 @@ if [ -d "${GITHUB_WORKSPACE}/MAOFAN/base-files" ]; then
 fi
 echo "MaoFan theme packages installed under $MAOFAN_PATH"
 
+#NIKKI 离线资源：默认外部控制面板（Zashboard）与 GeoX 数据
+bash "${GITHUB_WORKSPACE:-.}/Scripts/Nikki.sh"
+
 #更新软件包版本
 UPDATE_VERSION() {
 	local PKG_NAME=$1
