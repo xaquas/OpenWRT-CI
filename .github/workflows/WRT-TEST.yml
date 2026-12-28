@@ -15,6 +15,7 @@ on:
         type: choice
         options:
           - WH3000-USB
+          - XG-040G-MD
       SOURCE:
         default: 'VIKINGYFY/immortalwrt'
         required: true
