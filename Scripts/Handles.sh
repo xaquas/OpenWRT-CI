@@ -39,5 +39,7 @@ FIX "theme-aurora" "$AURORA_PATH" find "$AURORA_PATH" -type f -name '*.template'
 NATMAPT_FILE="$PACKAGE_PATH/luci-app-natmapt/root/usr/share/luci/menu.d/luci-app-natmap.json"
 FIX "natmapt" "$NATMAPT_FILE" sed -i "s/network/services/g" "$NATMAPT_FILE"
 
-#IPTV 机顶盒修复（base-files overlay + luci-app-iptv feed 补丁，源: ponwrt fork）
-bash "${GITHUB_WORKSPACE:-.}/Scripts/IPTV.sh"
+#IPTV 机顶盒修复（仅 XG-040G-MD；base-files overlay + luci-app-iptv feed 补丁，源: ponwrt fork）
+if [ "${WRT_CONFIG:-}" = "XG-040G-MD" ]; then
+	bash "${GITHUB_WORKSPACE:-.}/Scripts/IPTV.sh"
+fi

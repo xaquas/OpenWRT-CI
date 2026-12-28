@@ -64,7 +64,7 @@ UPDATE_PACKAGE "passwall2" "Openwrt-Passwall/openwrt-passwall2" "main" "pkg"
 
 UPDATE_PACKAGE "easytier" "EasyTier/luci-app-easytier" "main"
 UPDATE_PACKAGE "qmodem" "FUjr/QModem" "main"
-UPDATE_PACKAGE "viking" "VIKINGYFY/packages" "main" "" "axonhub diskmanager gecoosac miniupnpd sing-box luci-app-timewol luci-app-upnp luci-app-wolplus luci-app-wolultra"
+UPDATE_PACKAGE "viking" "VIKINGYFY/packages" "main" "" "axonhub diskmanager gecoosac miniupnpd sing-box homeproxy luci-app-timewol luci-app-upnp luci-app-wolplus luci-app-wolultra"
 
 UPDATE_PACKAGE "diskman" "sbwml/luci-app-diskman" "main"
 UPDATE_PACKAGE "mosdns" "sbwml/luci-app-mosdns" "v5" "" "v2dat"
@@ -90,24 +90,51 @@ UPDATE_PACKAGE "mt5700m" "LianXia233/luci-app-mt5700m" "main"
 UPDATE_PACKAGE "netmonitor" "LianXia233/luci-app-netmonitor" "main"
 UPDATE_PACKAGE "qmodem-generic" "LianXia233/luci-app-qmodem-generic" "main"
 
-#猫点饭 LuCI 主题与家庭网络仪表盘（huladabang/luci-theme-maofan）
-#仓库中的软件包位于 packages/<pkg>，复制到 package/maofan/<pkg> 供构建系统扫描
-MAOFAN_PATH="./package/maofan"
-MAOFAN_SRC="./package/maofan-src"
-rm -rf "$MAOFAN_PATH" "$MAOFAN_SRC"
-git clone --depth=1 --single-branch --branch main "https://github.com/huladabang/luci-theme-maofan.git" "$MAOFAN_SRC"
-mkdir -p "$MAOFAN_PATH"
-cp -rf "$MAOFAN_SRC/packages/." "$MAOFAN_PATH/"
-rm -rf "$MAOFAN_SRC"
-if [ -d "${GITHUB_WORKSPACE}/MAOFAN/base-files" ]; then
-	[ -d ./package/base-files/files ] || { echo "MaoFan: ./package/base-files/files not found" >&2; exit 1; }
-	cp -a "${GITHUB_WORKSPACE}/MAOFAN/base-files/." ./package/base-files/files/
-	chmod 0755 ./package/base-files/files/etc/uci-defaults/99-luci-theme-maofan
-fi
-echo "MaoFan theme packages installed under $MAOFAN_PATH"
+# Migrate both imported packages and the real feed directories behind package/feeds.
+MIGRATE_RUST_PACKAGE_HELPERS() {
+	local makefile
+	while IFS= read -r -d '' makefile; do
+		if grep -Fq 'feeds/packages/lang/rust/rust-package.mk' "$makefile"; then
+			# Dynamic Rust binaries also need the target libstd package.
+			sed -i "s/\$(RUST_ARCH_DEPENDS)/\$(RUST_PKG_DEPENDS)/g" "$makefile"
+			# In-tree sources with a lockfile but no vendor tree need registry access.
+			if [[ -f ${makefile%/*}/src/Cargo.lock && ! -d ${makefile%/*}/src/vendor ]] && ! grep -q '^CARGO_PKG_ARGS' "$makefile"; then
+				sed -i '/^include .*rust-package\.mk$/a CARGO_PKG_ARGS:=--locked' "$makefile"
+			fi
+		fi
+		sed -i \
+			-e "s|\$(TOPDIR)/feeds/packages/lang/rust/rust-package.mk|\$(TOPDIR)/include/rust-package.mk|g" \
+			-e "s|\$(TOPDIR)/feeds/packages/lang/rust/rust-host-build.mk|\$(TOPDIR)/include/rust-host-build.mk|g" \
+			-e "s|\$(TOPDIR)/feeds/packages/lang/rust/rust-values.mk|\$(TOPDIR)/include/rust-values.mk|g" \
+			-e '/^PKG_BUILD_DEPENDS:=rust\/host$/d' \
+			-e 's|^PKG_BUILD_DEPENDS:=rust/host[[:blank:]]\+|PKG_BUILD_DEPENDS:=|' \
+			"$makefile"
+	done < <(find ./package ./feeds -type f -name Makefile -exec grep -lZF \
+		-e 'feeds/packages/lang/rust/' -e 'PKG_BUILD_DEPENDS:=rust/host' {} +)
+}
+MIGRATE_RUST_PACKAGE_HELPERS
 
-#NIKKI 离线资源：默认外部控制面板（Zashboard）与 GeoX 数据
-bash "${GITHUB_WORKSPACE:-.}/Scripts/Nikki.sh"
+#猫点饭 LuCI 主题与家庭网络仪表盘（仅 WRT_THEME=maofan 时启用）
+if [ "${WRT_THEME:-}" = "maofan" ]; then
+	MAOFAN_PATH="./package/maofan"
+	MAOFAN_SRC="./package/maofan-src"
+	rm -rf "$MAOFAN_PATH" "$MAOFAN_SRC"
+	git clone --depth=1 --single-branch --branch main "https://github.com/huladabang/luci-theme-maofan.git" "$MAOFAN_SRC"
+	mkdir -p "$MAOFAN_PATH"
+	cp -rf "$MAOFAN_SRC/packages/." "$MAOFAN_PATH/"
+	rm -rf "$MAOFAN_SRC"
+	if [ -d "${GITHUB_WORKSPACE}/MAOFAN/base-files" ]; then
+		[ -d ./package/base-files/files ] || { echo "MaoFan: ./package/base-files/files not found" >&2; exit 1; }
+		cp -a "${GITHUB_WORKSPACE}/MAOFAN/base-files/." ./package/base-files/files/
+		chmod 0755 ./package/base-files/files/etc/uci-defaults/99-luci-theme-maofan
+	fi
+	echo "MaoFan theme packages installed under $MAOFAN_PATH"
+fi
+
+#NIKKI 离线资源：默认外部控制面板（Zashboard）与 GeoX 数据（仅 XG-040G-MD）
+if [ "${WRT_CONFIG:-}" = "XG-040G-MD" ]; then
+	bash "${GITHUB_WORKSPACE:-.}/Scripts/Nikki.sh"
+fi
 
 #更新软件包版本
 UPDATE_VERSION() {
